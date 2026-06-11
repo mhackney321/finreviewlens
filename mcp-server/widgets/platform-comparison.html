@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Platform comparison · FinReviewLens</title>
+<style>
+:root {
+  --bg: #ffffff; --bg-soft: #f5f7fb; --surface: #ffffff;
+  --border: #e4e8ef; --border-strong: #d1d7e0;
+  --text: #0f172a; --muted: #5b6478; --subtle: #8892a4;
+  --accent: #0a3d62; --teal: #0fb59c; --indigo: #3730a3;
+  --indigo-soft: #eef2ff; --teal-soft: #ecfdf5;
+  --danger: #dc2626; --warn: #d97706; --good: #16a34a; --star: #f59e0b;
+  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.04);
+  --radius: 12px; --radius-sm: 8px;
+}
+[data-theme="dark"] {
+  --bg: #0b1220; --bg-soft: #0f1729; --surface: #131c30;
+  --border: #1e2a44; --border-strong: #28365a;
+  --text: #e6eef7; --muted: #9aa6bf; --subtle: #6b7791;
+  --indigo-soft: rgba(55,48,163,0.18); --teal-soft: rgba(15,181,156,0.15);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+html { overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  font-size: 13.5px; color: var(--text); background: var(--bg);
+  -webkit-font-smoothing: antialiased; line-height: 1.45;
+  overflow-y: auto; overflow-x: hidden; height: 100%;
+}
+.widget {
+  background: var(--surface); padding: 18px 22px 22px;
+  width: 100%; min-height: 100%;
+}
+.brand {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-left { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: linear-gradient(135deg, #0a3d62, #0fb59c);
+  display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 11px;
+}
+.brand-name { font-weight: 700; font-size: 13px; }
+.brand-sub { font-size: 11px; color: var(--subtle); }
+.brand-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+  border-radius: 999px; background: var(--bg-soft);
+  border: 1px solid var(--border); font-size: 11px; font-weight: 600; color: var(--accent);
+}
+
+.title { font-size: 16px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.2px; }
+.subtitle { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+
+.platforms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.panel {
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.panel.iOS { background: var(--indigo-soft); border-color: rgba(55,48,163,.2); }
+.panel.Android { background: var(--teal-soft); border-color: rgba(15,181,156,.25); }
+.panel-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.panel-name {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.7px;
+  font-weight: 800; color: var(--accent);
+}
+.panel.iOS .panel-name { color: var(--indigo); }
+.panel.Android .panel-name { color: #047857; }
+.panel-count { font-size: 11px; color: var(--muted); font-weight: 500; }
+.panel-rating {
+  font-size: 30px; font-weight: 700; letter-spacing: -1px;
+  display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px;
+}
+.panel-rating .star { font-size: 22px; color: var(--star); }
+.stars { display: inline-flex; gap: 1px; line-height: 1; font-size: 12px; }
+.stars .s { color: #d6dbe3; } .stars .s.on { color: var(--star); }
+[data-theme="dark"] .stars .s { color: #2a3552; }
+
+.complaint-list, .strength-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.theme-row {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 8px;
+  align-items: center; padding: 6px 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.theme-name { text-transform: capitalize; font-size: 12px; font-weight: 600; }
+.theme-count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.section-title {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--subtle); font-weight: 700; margin: 16px 0 8px;
+}
+
+.delta-table {
+  border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
+}
+.delta-row {
+  display: grid; grid-template-columns: 1fr auto auto auto;
+  gap: 10px; align-items: center;
+  padding: 8px 12px; font-size: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.delta-row:last-child { border-bottom: none; }
+.delta-row .name { text-transform: capitalize; font-weight: 600; }
+.delta-row .ios, .delta-row .and { font-variant-numeric: tabular-nums; color: var(--muted); }
+.delta-row .ios b, .delta-row .and b { color: var(--text); }
+.bias {
+  font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+  letter-spacing: 0.3px; white-space: nowrap;
+}
+.bias.ios_worse { background: rgba(55,48,163,.12); color: var(--indigo); }
+.bias.android_worse { background: rgba(15,181,156,.15); color: #047857; }
+.bias.cross_platform { background: var(--bg-soft); color: var(--muted); }
+.bias.ios_only { background: rgba(55,48,163,.12); color: var(--indigo); }
+.bias.android_only { background: rgba(15,181,156,.15); color: #047857; }
+
+@media (max-width: 540px) {
+  .platforms { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="widget">
+  <div class="brand">
+    <div class="brand-left">
+      <div class="brand-mark">FR</div>
+      <div>
+        <div class="brand-name">FinReviewLens</div>
+        <div class="brand-sub">iOS vs Android</div>
+      </div>
+    </div>
+    <span class="brand-pill" id="totalPill">— reviews</span>
+  </div>
+
+  <h1 class="title">Platform comparison</h1>
+  <p class="subtitle">Where iOS and Android agree — and where they diverge.</p>
+
+  <div class="platforms">
+    <div class="panel iOS">
+      <div class="panel-head"><span class="panel-name">iOS</span><span class="panel-count" id="ios-count"></span></div>
+      <div class="panel-rating" id="ios-rating"></div>
+      <div class="stars" id="ios-stars"></div>
+      <div class="section-title" style="margin-top:14px">Top complaints</div>
+      <div class="complaint-list" id="ios-complaints"></div>
+    </div>
+    <div class="panel Android">
+      <div class="panel-head"><span class="panel-name">Android</span><span class="panel-count" id="and-count"></span></div>
+      <div class="panel-rating" id="and-rating"></div>
+      <div class="stars" id="and-stars"></div>
+      <div class="section-title" style="margin-top:14px">Top complaints</div>
+      <div class="complaint-list" id="and-complaints"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Where platforms diverge</div>
+  <div class="delta-table" id="delta-table"></div>
+</div>
+
+<script>
+(function () {
+  const FALLBACK = {
+    ios: { count: 86, average_rating: 3.3 },
+    android: { count: 82, average_rating: 3.0 },
+    ios_top_complaints: [],
+    android_top_complaints: [],
+    theme_deltas: []
+  };
+  const data = (window.openai && window.openai.toolOutput) || FALLBACK;
+
+  function applyTheme() {
+    const t = (window.openai && window.openai.theme) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", t);
+  }
+  applyTheme();
+  if (window.openai && typeof window.openai.subscribe === "function") {
+    try { window.openai.subscribe("theme", applyTheme); } catch (_) {}
+  }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+  const fmt = (n) => (n == null ? "—" : (Math.round(n*10)/10).toFixed(1));
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const stars = (v) => { const r = Math.round(v||0); return [1,2,3,4,5].map(i => `<span class="s${i<=r?' on':''}">★</span>`).join(""); };
+
+  document.getElementById("totalPill").textContent = `${(data.ios.count||0) + (data.android.count||0)} reviews`;
+  document.getElementById("ios-count").textContent = `${data.ios.count} reviews`;
+  document.getElementById("and-count").textContent = `${data.android.count} reviews`;
+  document.getElementById("ios-rating").innerHTML = `${fmt(data.ios.average_rating)}<span class="star">★</span>`;
+  document.getElementById("and-rating").innerHTML = `${fmt(data.android.average_rating)}<span class="star">★</span>`;
+  document.getElementById("ios-stars").innerHTML = stars(data.ios.average_rating);
+  document.getElementById("and-stars").innerHTML = stars(data.android.average_rating);
+
+  const renderRows = (list) => (list || []).slice(0, 4).map(t => `
+    <div class="theme-row">
+      <span class="theme-name">${esc(t.theme)}</span>
+      <span class="stars" style="font-size:10.5px">${stars(t.average_rating)}</span>
+      <span class="theme-count">${t.count}</span>
+    </div>
+  `).join("") || `<div style="font-size:12px;color:var(--muted);padding:8px 4px">No themes met the threshold.</div>`;
+
+  document.getElementById("ios-complaints").innerHTML = renderRows(data.ios_top_complaints);
+  document.getElementById("and-complaints").innerHTML = renderRows(data.android_top_complaints);
+
+  const labels = {
+    ios_worse: "iOS worse",
+    android_worse: "Android worse",
+    cross_platform: "Cross-platform",
+    ios_only: "iOS only",
+    android_only: "Android only"
+  };
+  const deltas = (data.theme_deltas || [])
+    .filter(d => d.bias === "ios_worse" || d.bias === "android_worse")
+    .slice(0, 5);
+  const deltaTable = document.getElementById("delta-table");
+  if (deltas.length === 0) {
+    deltaTable.innerHTML = `<div style="padding:12px;font-size:12px;color:var(--muted);text-align:center">No major platform skew detected — issues are largely cross-platform.</div>`;
+  } else {
+    deltaTable.innerHTML = deltas.map(d => `
+      <div class="delta-row">
+        <span class="name">${esc(d.theme)}</span>
+        <span class="ios"><b>${fmt(d.ios_average)}</b>★ <span style="color:var(--subtle)">·${d.ios_count}</span></span>
+        <span class="and"><b>${fmt(d.android_average)}</b>★ <span style="color:var(--subtle)">·${d.android_count}</span></span>
+        <span class="bias ${d.bias}">${labels[d.bias] || d.bias}</span>
+      </div>
+    `).join("");
+  }
+})();
+</script>
+</body>
+</html>

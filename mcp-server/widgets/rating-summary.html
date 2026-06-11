@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rating summary · FinReviewLens</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f5f7fb;
+  --surface: #ffffff;
+  --border: #e4e8ef;
+  --border-strong: #d1d7e0;
+  --text: #0f172a;
+  --muted: #5b6478;
+  --subtle: #8892a4;
+  --accent: #0a3d62;
+  --accent-strong: #06294a;
+  --teal: #0fb59c;
+  --indigo: #3730a3;
+  --danger: #dc2626;
+  --warn: #d97706;
+  --good: #16a34a;
+  --star: #f59e0b;
+  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.04);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --bg-soft: #0f1729;
+  --surface: #131c30;
+  --border: #1e2a44;
+  --border-strong: #28365a;
+  --text: #e6eef7;
+  --muted: #9aa6bf;
+  --subtle: #6b7791;
+  --accent: #60a5fa;
+  --accent-strong: #3b82f6;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+html { overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  font-size: 13.5px;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.45;
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: 100%;
+}
+.widget {
+  background: var(--surface);
+  padding: 18px 22px 22px;
+  width: 100%;
+  min-height: 100%;
+  position: relative;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-left { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: linear-gradient(135deg, #0a3d62, #0fb59c);
+  display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 11px; letter-spacing: -0.3px;
+}
+.brand-name { font-weight: 700; font-size: 13px; letter-spacing: 0.1px; }
+.brand-sub { font-size: 11px; color: var(--subtle); }
+.brand-right { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.brand-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--bg-soft); border: 1px solid var(--border);
+  font-size: 11px; font-weight: 600; color: var(--accent);
+}
+.brand-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); display: inline-block; }
+
+.title { font-size: 16px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.2px; }
+.subtitle { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+
+/* ---- Filter bar ---- */
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 14px 18px;
+  padding: 10px 12px; margin-bottom: 14px;
+  background: var(--bg-soft); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.filter-label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--subtle); font-weight: 700; margin-right: 2px;
+}
+.chip {
+  display: inline-flex; align-items: center;
+  font: inherit; font-size: 11.5px; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  cursor: pointer; transition: all .15s ease;
+  white-space: nowrap;
+}
+.chip:hover { color: var(--text); border-color: var(--border-strong); }
+.chip.active {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+.chip.platform-iOS.active { background: var(--indigo); border-color: var(--indigo); }
+.chip.platform-Android.active { background: var(--teal); border-color: var(--teal); color: #042f29; }
+.chip.rating-1.active { background: var(--danger); border-color: var(--danger); }
+.chip.rating-2.active { background: #ea580c; border-color: #ea580c; }
+.chip.rating-3.active { background: #ca8a04; border-color: #ca8a04; }
+.chip.rating-4.active { background: #0891b2; border-color: #0891b2; }
+.chip.rating-5.active { background: var(--good); border-color: var(--good); }
+.chip[disabled] { opacity: .5; cursor: not-allowed; }
+
+.applied {
+  display: flex; align-items: center; gap: 8px;
+  margin-left: auto; font-size: 11px; color: var(--muted);
+}
+.applied .clear {
+  font-size: 11px; color: var(--accent); background: none; border: none;
+  cursor: pointer; padding: 2px 4px; font-weight: 600;
+}
+.applied .clear:hover { text-decoration: underline; }
+
+/* ---- Metrics ---- */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.metric {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  position: relative;
+}
+.metric.iOS { border-top: 3px solid var(--indigo); }
+.metric.Android { border-top: 3px solid var(--teal); }
+.metric.overall { border-top: 3px solid var(--accent); }
+.metric .label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--subtle); font-weight: 700; margin-bottom: 4px;
+}
+.metric .value {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+  display: flex; align-items: baseline; gap: 6px;
+}
+.metric .value .star { font-size: 16px; color: var(--star); line-height: 1; }
+.metric .stars { margin-top: 4px; font-size: 13px; line-height: 1; }
+.metric .stars .s { color: #d6dbe3; }
+.metric .stars .s.on { color: var(--star); }
+[data-theme="dark"] .metric .stars .s { color: #2a3552; }
+.metric .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+.section-title {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--subtle); font-weight: 700; margin: 16px 0 10px;
+}
+
+.distribution { display: flex; flex-direction: column; gap: 7px; }
+.bar-row {
+  display: grid;
+  grid-template-columns: 60px 1fr 50px;
+  align-items: center; gap: 10px;
+  font-size: 12px;
+}
+.bar-stars { display: inline-flex; gap: 1px; font-size: 11px; line-height: 1; }
+.bar-stars .s { color: #d6dbe3; }
+.bar-stars .s.on { color: var(--star); }
+[data-theme="dark"] .bar-stars .s { color: #2a3552; }
+.bar-track {
+  height: 10px; background: var(--bg-soft); border: 1px solid var(--border);
+  border-radius: 999px; overflow: hidden; position: relative;
+}
+.bar-fill { height: 100%; transition: width .35s ease; border-radius: inherit; }
+.bar-row.r1 .bar-fill { background: var(--danger); }
+.bar-row.r2 .bar-fill { background: #ea580c; }
+.bar-row.r3 .bar-fill { background: #ca8a04; }
+.bar-row.r4 .bar-fill { background: #0891b2; }
+.bar-row.r5 .bar-fill { background: var(--good); }
+.bar-count { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.reviews-section {}
+.reviews-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 16px 0 8px; gap: 10px;
+}
+.reviews-header .section-title { margin: 0; }
+.reviews-header .count {
+  font-size: 11px; color: var(--subtle); font-weight: 500;
+  text-transform: none; letter-spacing: 0;
+}
+.section-action {
+  font: inherit; font-size: 11.5px; font-weight: 600;
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--accent);
+  cursor: pointer; transition: all .15s ease; white-space: nowrap;
+}
+.section-action:hover { border-color: var(--accent); background: var(--bg-soft); }
+.section-action[disabled] { opacity: .5; cursor: not-allowed; }
+
+.header-controls { display: flex; align-items: center; gap: 8px; }
+
+.sort-control {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; color: var(--muted);
+}
+.sort-control label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--subtle); font-weight: 700;
+}
+.sort-select {
+  font: inherit; font-size: 11.5px; font-weight: 600;
+  padding: 5px 26px 5px 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%235b6478' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 9px center;
+  color: var(--text);
+  appearance: none; -webkit-appearance: none; -moz-appearance: none;
+  cursor: pointer; transition: all .15s ease;
+}
+.sort-select:hover { border-color: var(--accent); }
+.sort-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,61,98,.12); }
+[data-theme="dark"] .sort-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239aa6bf' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+.sort-select[disabled] { opacity: .5; cursor: not-allowed; }
+
+.reviews {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.reviews.scrollable {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px;
+  background: var(--bg);
+}
+.reviews.scrollable::-webkit-scrollbar { width: 8px; }
+.reviews.scrollable::-webkit-scrollbar-track { background: transparent; }
+.reviews.scrollable::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+.reviews.scrollable::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+.review-item {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px;
+  align-items: center; padding: 8px 10px;
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.review-stars {
+  font-size: 12px; white-space: nowrap; line-height: 1;
+  letter-spacing: 0.5px;
+}
+.review-stars .filled { color: var(--star); }
+.review-stars .empty { color: #d6dbe3; }
+[data-theme="dark"] .review-stars .empty { color: #2a3552; }
+.review-title { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-meta { font-size: 11px; color: var(--subtle); margin-top: 1px; }
+.review-side {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+  font-size: 10.5px; color: var(--subtle); flex-shrink: 0;
+}
+
+.platform-pill {
+  display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase;
+}
+.platform-pill.iOS { background: rgba(55,48,163,.1); color: var(--indigo); border: 1px solid rgba(55,48,163,.2); }
+.platform-pill.Android { background: rgba(15,181,156,.1); color: var(--teal); border: 1px solid rgba(15,181,156,.25); }
+
+.empty {
+  padding: 18px; text-align: center; color: var(--muted); font-size: 12.5px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);
+}
+
+.loading-mask {
+  position: absolute; inset: 0; background: rgba(255,255,255,.55);
+  display: none; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--muted); font-weight: 600;
+  border-radius: 0;
+}
+[data-theme="dark"] .loading-mask { background: rgba(11,18,32,.6); }
+.loading-mask.on { display: flex; }
+.spinner {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--border-strong); border-top-color: var(--accent);
+  animation: spin .9s linear infinite; margin-right: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.notice {
+  font-size: 11.5px; color: var(--muted); margin-top: 8px;
+}
+.error {
+  background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
+  padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px;
+}
+[data-theme="dark"] .error { background: rgba(220,38,38,.1); color: #fecaca; border-color: rgba(220,38,38,.3); }
+
+@media (max-width: 520px) {
+  .metrics { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="widget" id="root">
+  <div class="brand">
+    <div class="brand-left">
+      <div class="brand-mark">FR</div>
+      <div>
+        <div class="brand-name">FinReviewLens</div>
+        <div class="brand-sub">Mobile review intelligence</div>
+      </div>
+    </div>
+    <div class="brand-right">
+      <span class="brand-pill"><span class="brand-dot"></span><span id="brand-total">— reviews</span></span>
+    </div>
+  </div>
+  <h1 class="title">Rating summary</h1>
+  <p class="subtitle" id="subtitle">Overall app health across iOS and Android.</p>
+
+  <div class="filter-bar" id="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Platform</span>
+      <button class="chip" data-filter="platform" data-value="all">All</button>
+      <button class="chip platform-iOS" data-filter="platform" data-value="iOS">iOS</button>
+      <button class="chip platform-Android" data-filter="platform" data-value="Android">Android</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Rating</span>
+      <button class="chip" data-filter="rating" data-value="all">All</button>
+      <button class="chip rating-5" data-filter="rating" data-value="5">5★</button>
+      <button class="chip rating-4" data-filter="rating" data-value="4">4★</button>
+      <button class="chip rating-3" data-filter="rating" data-value="3">3★</button>
+      <button class="chip rating-2" data-filter="rating" data-value="2">2★</button>
+      <button class="chip rating-1" data-filter="rating" data-value="1">1★</button>
+    </div>
+    <div class="applied" id="applied-pane"></div>
+  </div>
+
+  <div id="error" class="error" style="display:none"></div>
+
+  <div class="metrics" id="metrics"></div>
+
+  <div class="section-title">Rating distribution</div>
+  <div class="distribution" id="distribution"></div>
+
+  <div class="reviews-section" id="reviews-section">
+    <div class="reviews-header">
+      <div>
+        <div class="section-title" id="reviews-title" style="margin:0">Recent critical reviews</div>
+        <div class="count" id="reviews-count"></div>
+      </div>
+      <div class="header-controls">
+        <div class="sort-control" id="sort-control" style="display:none">
+          <label for="sort-select">Sort</label>
+          <select class="sort-select" id="sort-select">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="lowest_rating">Lowest rating</option>
+            <option value="highest_rating">Highest rating</option>
+            <option value="highest_value">Highest customer value</option>
+          </select>
+        </div>
+        <button class="section-action" id="toggle-all" style="display:none">Show all reviews →</button>
+      </div>
+    </div>
+    <div class="reviews" id="reviews-list"></div>
+  </div>
+
+  <div id="filter-notice" class="notice" style="display:none">
+    Live filtering isn't available in this client — open the rating summary tool with the platform/rating arguments instead.
+  </div>
+
+  <div class="loading-mask" id="loading-mask"><span class="spinner"></span>Refiltering…</div>
+</div>
+
+<script>
+(function () {
+  const FALLBACK = {
+    total: 168, average_rating: 3.1, ios_average: 3.3, android_average: 3,
+    ios_count: 86, android_count: 82,
+    distribution: [
+      { rating: 1, count: 42 }, { rating: 2, count: 30 }, { rating: 3, count: 15 },
+      { rating: 4, count: 29 }, { rating: 5, count: 52 }
+    ],
+    recent_critical: [],
+    applied_filters: { platform: null, rating: null }
+  };
+
+  // ---- Theme handling ----
+  function applyTheme() {
+    const t = (window.openai && window.openai.theme) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", t);
+  }
+  applyTheme();
+  if (window.openai && typeof window.openai.subscribe === "function") {
+    try { window.openai.subscribe("theme", applyTheme); } catch (_) {}
+  }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+  // ---- State ----
+  const SORT_OPTIONS = ["newest", "oldest", "lowest_rating", "highest_rating", "highest_value"];
+
+  const initial = (window.openai && window.openai.toolOutput) || FALLBACK;
+  const persisted = (window.openai && window.openai.widgetState) || {};
+  const state = {
+    platform: persisted.platform ?? (initial.applied_filters?.platform ?? "all"),
+    rating: persisted.rating ?? (initial.applied_filters?.rating != null ? String(initial.applied_filters.rating) : "all"),
+    sort: SORT_OPTIONS.includes(persisted.sort) ? persisted.sort : "newest",
+    data: initial,
+    loading: false,
+    error: null,
+    showAll: false,
+    allReviews: null,
+    allLoading: false,
+  };
+
+  const supportsCallTool = !!(window.openai && typeof window.openai.callTool === "function");
+  if (!supportsCallTool) document.getElementById("filter-notice").style.display = "";
+
+  // ---- Helpers ----
+  const fmt = (n) => (n == null ? "—" : (Math.round(n*10)/10).toFixed(1));
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  function stars(value) {
+    const v = Math.round(value || 0);
+    // Same glyph in two colors — avoids the empty-star glyph fallback rendering
+    // as missing-character boxes inside ChatGPT's iframe sandbox.
+    return [1,2,3,4,5].map(i => `<span class="s${i<=v?' on':''}">★</span>`).join("");
+  }
+
+  function setActiveChips() {
+    document.querySelectorAll(".chip").forEach(btn => {
+      const f = btn.dataset.filter;
+      const v = btn.dataset.value;
+      const cur = state[f];
+      btn.classList.toggle("active", String(cur) === v || (cur === "all" && v === "all"));
+      if (!supportsCallTool) btn.disabled = true;
+    });
+  }
+
+  function renderApplied() {
+    const pane = document.getElementById("applied-pane");
+    const parts = [];
+    if (state.platform !== "all") parts.push(state.platform);
+    if (state.rating !== "all") parts.push(`${state.rating}★`);
+    if (parts.length === 0) {
+      pane.innerHTML = `<span style="color:var(--subtle)">No filters applied</span>`;
+      return;
+    }
+    pane.innerHTML =
+      `<span>Filtered to <b style="color:var(--text)">${esc(parts.join(" · "))}</b></span>` +
+      `<button class="clear" id="clear-btn">Clear</button>`;
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      state.platform = "all";
+      state.rating = "all";
+      applyFilters();
+    });
+  }
+
+  function renderMetrics() {
+    const data = state.data;
+    document.getElementById("brand-total").textContent = `${data.total ?? 0} reviews`;
+
+    const filteredToPlatform = state.platform !== "all";
+    const platformLabel = state.platform === "iOS" ? "iOS only" : state.platform === "Android" ? "Android only" : null;
+
+    document.getElementById("metrics").innerHTML = `
+      <div class="metric overall">
+        <div class="label">${platformLabel ? esc(platformLabel) : "Overall"}</div>
+        <div class="value">${fmt(data.average_rating)}<span class="star">★</span></div>
+        <div class="stars">${stars(data.average_rating)}</div>
+        <div class="sub">${data.total ?? 0} reviews</div>
+      </div>
+      <div class="metric iOS" ${filteredToPlatform && state.platform !== "iOS" ? 'style="opacity:.45"' : ""}>
+        <div class="label">iOS</div>
+        <div class="value">${fmt(data.ios_average)}<span class="star">★</span></div>
+        <div class="stars">${stars(data.ios_average)}</div>
+        <div class="sub">${data.ios_count ?? 0} reviews</div>
+      </div>
+      <div class="metric Android" ${filteredToPlatform && state.platform !== "Android" ? 'style="opacity:.45"' : ""}>
+        <div class="label">Android</div>
+        <div class="value">${fmt(data.android_average)}<span class="star">★</span></div>
+        <div class="stars">${stars(data.android_average)}</div>
+        <div class="sub">${data.android_count ?? 0} reviews</div>
+      </div>
+    `;
+  }
+
+  function renderDistribution() {
+    const data = state.data;
+    const dist = (data.distribution || []).slice().sort((a,b) => b.rating - a.rating);
+    const max = Math.max(1, ...dist.map(d => d.count));
+    document.getElementById("distribution").innerHTML = dist.map(d => `
+      <div class="bar-row r${d.rating}">
+        <div class="bar-stars">${stars(d.rating)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(d.count/max)*100}%"></div></div>
+        <div class="bar-count">${d.count}</div>
+      </div>
+    `).join("");
+  }
+
+  function reviewRow(r) {
+    const d = r.review_date ? new Date(r.review_date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+    const filled = Math.max(0, Math.min(5, r.rating || 0));
+    const empty = 5 - filled;
+    // Use the same glyph (★) for both filled and empty slots, just in a different
+    // color. Avoids the empty-star glyph which renders as missing-character
+    // boxes in ChatGPT's sandboxed iframe font fallback.
+    const starsHtml =
+      (filled > 0 ? `<span class="filled">${"★".repeat(filled)}</span>` : "") +
+      (empty > 0 ? `<span class="empty">${"★".repeat(empty)}</span>` : "");
+    return `
+      <div class="review-item">
+        <span class="review-stars" aria-label="${filled} out of 5 stars">${starsHtml}</span>
+        <div style="min-width:0">
+          <div class="review-title">${esc(r.title || "")}</div>
+          <div class="review-meta">${esc(r.theme || "")} · v${esc(r.app_version || "")} · ${esc(r.reviewer_name || "")}</div>
+        </div>
+        <div class="review-side">
+          <span class="platform-pill ${r.platform}">${esc(r.platform || "")}</span>
+          <span>${esc(d)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderReviews() {
+    const isAll = state.showAll;
+    const items = isAll ? (state.allReviews || []) : (state.data.recent_critical || []);
+    const totalAll = state.allReviews?.length;
+    const filterLabel = (() => {
+      const parts = [];
+      if (state.platform !== "all") parts.push(state.platform);
+      if (state.rating !== "all") parts.push(`${state.rating}★`);
+      return parts.length ? parts.join(" · ") : null;
+    })();
+
+    document.getElementById("reviews-title").textContent = isAll
+      ? (filterLabel ? `All ${filterLabel} reviews` : "All reviews")
+      : "Recent critical reviews";
+    document.getElementById("reviews-count").textContent = isAll
+      ? `${items.length} shown`
+      : (state.data.recent_critical?.length ? `${state.data.recent_critical.length} most recent 1–2★` : "");
+
+    const btn = document.getElementById("toggle-all");
+    const sortControl = document.getElementById("sort-control");
+    const sortSelect = document.getElementById("sort-select");
+    if (!supportsCallTool) {
+      btn.style.display = "none";
+      sortControl.style.display = "none";
+    } else {
+      btn.style.display = "";
+      if (state.allLoading) {
+        btn.disabled = true;
+        btn.textContent = "Loading…";
+      } else if (isAll) {
+        btn.disabled = false;
+        btn.textContent = "← Show critical only";
+      } else {
+        btn.disabled = false;
+        btn.textContent = totalAll != null
+          ? `Show all ${totalAll} reviews →`
+          : "Show all reviews →";
+      }
+      // Sort selector only matters when expanded
+      sortControl.style.display = isAll ? "" : "none";
+      sortSelect.disabled = !!state.allLoading;
+      if (sortSelect.value !== state.sort) sortSelect.value = state.sort;
+    }
+
+    const list = document.getElementById("reviews-list");
+    list.classList.toggle("scrollable", isAll && items.length > 4);
+
+    if (items.length === 0) {
+      list.innerHTML = isAll
+        ? `<div class="empty"><strong>No reviews match these filters.</strong><br><span style="font-size:12px">Try clearing platform or rating.</span></div>`
+        : `<div class="empty">No critical reviews — nice work.</div>`;
+      return;
+    }
+    const slice = isAll ? items : items.slice(0, 4);
+    list.innerHTML = slice.map(reviewRow).join("");
+  }
+
+  function loadAllReviews() {
+    if (!supportsCallTool) return;
+    const args = { sort: state.sort, limit: 200 };
+    if (state.platform !== "all") args.platform = state.platform;
+    if (state.rating !== "all") args.rating = parseInt(state.rating, 10);
+
+    state.allLoading = true;
+    state.error = null;
+    render();
+
+    Promise.resolve(window.openai.callTool("filter_reviews", args))
+      .then((result) => {
+        const out = result?.structuredContent || result?.toolOutput || result;
+        const items = (out && out.items) || [];
+        state.allReviews = items;
+        state.allLoading = false;
+        state.showAll = true;
+        render();
+        if (typeof window.openai.setWidgetState === "function") {
+          try { window.openai.setWidgetState({ platform: state.platform, rating: state.rating, sort: state.sort }); } catch (_) {}
+        }
+      })
+      .catch((err) => {
+        state.allLoading = false;
+        state.error = (err && err.message) || "Could not load all reviews.";
+        render();
+      });
+  }
+
+  function renderError() {
+    const el = document.getElementById("error");
+    if (state.error) { el.textContent = state.error; el.style.display = ""; }
+    else { el.style.display = "none"; el.textContent = ""; }
+  }
+
+  function renderLoading() {
+    document.getElementById("loading-mask").classList.toggle("on", !!state.loading);
+  }
+
+  function render() {
+    setActiveChips();
+    renderApplied();
+    renderMetrics();
+    renderDistribution();
+    renderReviews();
+    renderError();
+    renderLoading();
+  }
+
+  function applyFilters() {
+    // Filters changed — any cached "all reviews" is stale.
+    state.allReviews = null;
+    state.showAll = false;
+
+    if (!supportsCallTool) {
+      // Still update chip state visually + emit a hint via subtitle
+      render();
+      return;
+    }
+    const args = {};
+    if (state.platform !== "all") args.platform = state.platform;
+    if (state.rating !== "all") args.rating = parseInt(state.rating, 10);
+
+    state.loading = true;
+    state.error = null;
+    render();
+
+    Promise.resolve(window.openai.callTool("get_rating_summary", args))
+      .then((result) => {
+        const out = result?.structuredContent || result?.toolOutput || result;
+        if (out && typeof out === "object") {
+          state.data = out;
+        }
+        state.loading = false;
+        render();
+        if (typeof window.openai.setWidgetState === "function") {
+          try { window.openai.setWidgetState({ platform: state.platform, rating: state.rating }); } catch (_) {}
+        }
+      })
+      .catch((err) => {
+        state.loading = false;
+        state.error = (err && err.message) || "Could not refilter.";
+        render();
+      });
+  }
+
+  // Toggle "Show all reviews" / "Show critical only"
+  document.getElementById("toggle-all").addEventListener("click", () => {
+    if (state.allLoading) return;
+    if (state.showAll) {
+      state.showAll = false;
+      render();
+      return;
+    }
+    if (state.allReviews) {
+      state.showAll = true;
+      render();
+    } else {
+      loadAllReviews();
+    }
+  });
+
+  // Sort change → refetch the all-reviews list with the new ordering
+  document.getElementById("sort-select").addEventListener("change", (e) => {
+    const next = e.target.value;
+    if (!SORT_OPTIONS.includes(next) || next === state.sort) return;
+    state.sort = next;
+    // Refetch even if we already had a cached set — sort is server-side
+    loadAllReviews();
+  });
+
+  // ---- Wire chip clicks ----
+  document.getElementById("filter-bar").addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip");
+    if (!btn || btn.disabled) return;
+    const filter = btn.dataset.filter;
+    const value = btn.dataset.value;
+    if (filter === "platform") state.platform = value;
+    else if (filter === "rating") state.rating = value;
+    applyFilters();
+  });
+
+  // Initial paint
+  render();
+})();
+</script>
+</body>
+</html>

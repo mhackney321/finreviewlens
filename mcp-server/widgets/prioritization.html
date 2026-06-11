@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Prioritization · FinReviewLens</title>
+<style>
+:root {
+  --bg: #ffffff; --bg-soft: #f5f7fb; --surface: #ffffff;
+  --border: #e4e8ef; --border-strong: #d1d7e0;
+  --text: #0f172a; --muted: #5b6478; --subtle: #8892a4;
+  --accent: #0a3d62; --accent-strong: #06294a; --teal: #0fb59c; --indigo: #3730a3;
+  --danger: #dc2626; --warn: #d97706; --good: #16a34a; --star: #f59e0b;
+  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.04);
+  --radius: 12px; --radius-sm: 8px;
+}
+[data-theme="dark"] {
+  --bg: #0b1220; --bg-soft: #0f1729; --surface: #131c30;
+  --border: #1e2a44; --border-strong: #28365a;
+  --text: #e6eef7; --muted: #9aa6bf; --subtle: #6b7791;
+  --accent: #60a5fa;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+html { overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  font-size: 13.5px; color: var(--text); background: var(--bg);
+  -webkit-font-smoothing: antialiased; line-height: 1.45;
+  overflow-y: auto; overflow-x: hidden; height: 100%;
+}
+.widget {
+  background: var(--surface); padding: 18px 22px 22px;
+  width: 100%; min-height: 100%;
+}
+.brand {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-left { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: linear-gradient(135deg, #0a3d62, #0fb59c);
+  display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 11px;
+}
+.brand-name { font-weight: 700; font-size: 13px; }
+.brand-sub { font-size: 11px; color: var(--subtle); }
+.brand-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+  border-radius: 999px; background: var(--bg-soft);
+  border: 1px solid var(--border); font-size: 11px; font-weight: 600; color: var(--accent);
+}
+
+.title { font-size: 16px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.2px; }
+.subtitle { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+
+.legend {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  font-size: 11px; color: var(--muted); margin-bottom: 12px;
+}
+.legend strong { color: var(--text); font-weight: 700; }
+
+.list {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  overflow: hidden; background: var(--bg-soft);
+}
+.row {
+  display: grid;
+  grid-template-columns: 44px 1fr 90px 70px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.row:last-child { border-bottom: none; }
+.row.top1 { background: linear-gradient(180deg, rgba(220,38,38,.06), var(--surface)); }
+.row.top2 { background: linear-gradient(180deg, rgba(217,119,6,.05), var(--surface)); }
+.row.top3 { background: linear-gradient(180deg, rgba(202,138,4,.04), var(--surface)); }
+
+.rank {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 32px; height: 32px; padding: 0 8px;
+  border-radius: 8px; font-weight: 800; font-size: 12px;
+  background: var(--bg-soft); color: var(--accent);
+  border: 1px solid var(--border);
+}
+.row.top1 .rank { background: var(--danger); color: #fff; border-color: var(--danger); }
+.row.top2 .rank { background: var(--warn); color: #fff; border-color: var(--warn); }
+.row.top3 .rank { background: #ca8a04; color: #fff; border-color: #ca8a04; }
+
+.body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.theme-name { font-weight: 700; font-size: 13.5px; text-transform: capitalize; }
+.meta { font-size: 11px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+.next-action { font-size: 11.5px; color: var(--accent); font-weight: 500; margin-top: 2px; }
+.next-action b { font-weight: 700; }
+
+.score-cell { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.score-bar-wrap {
+  background: var(--bg-soft); height: 6px; border-radius: 999px;
+  border: 1px solid var(--border); overflow: hidden;
+}
+.score-bar {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--teal));
+}
+.score-num { font-size: 11px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.score-num b { color: var(--text); font-weight: 700; font-size: 12px; }
+
+.severity {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 8px; border-radius: 6px;
+  background: var(--bg-soft); border: 1px solid var(--border);
+}
+.severity.high { background: rgba(220,38,38,.08); color: var(--danger); border-color: rgba(220,38,38,.2); }
+.severity.med { background: rgba(217,119,6,.08); color: var(--warn); border-color: rgba(217,119,6,.2); }
+.severity.low { background: rgba(22,163,74,.08); color: var(--good); border-color: rgba(22,163,74,.2); }
+
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+@media (max-width: 540px) {
+  .row { grid-template-columns: 44px 1fr 70px; }
+  .row .severity { display: none; }
+}
+
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  padding: 10px 12px; margin-bottom: 14px;
+  background: var(--bg-soft); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.filter-label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--subtle); font-weight: 700; margin-right: 2px;
+}
+.fchip {
+  display: inline-flex; align-items: center;
+  font: inherit; font-size: 11.5px; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  cursor: pointer; transition: all .15s ease; white-space: nowrap;
+}
+.fchip:hover { color: var(--text); border-color: var(--border-strong); }
+.fchip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.fchip.platform-iOS.active { background: var(--indigo); border-color: var(--indigo); }
+.fchip.platform-Android.active { background: var(--teal); border-color: var(--teal); color: #042f29; }
+.fchip[disabled] { opacity: .5; cursor: not-allowed; }
+
+.applied {
+  display: flex; align-items: center; gap: 8px;
+  margin-left: auto; font-size: 11px; color: var(--muted);
+}
+.applied .clear {
+  font-size: 11px; color: var(--accent); background: none; border: none;
+  cursor: pointer; padding: 2px 4px; font-weight: 600;
+}
+.applied .clear:hover { text-decoration: underline; }
+
+.loading-mask {
+  position: absolute; inset: 0; background: rgba(255,255,255,.55);
+  display: none; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--muted); font-weight: 600;
+}
+[data-theme="dark"] .loading-mask { background: rgba(11,18,32,.6); }
+.loading-mask.on { display: flex; }
+.spinner {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--border-strong); border-top-color: var(--accent);
+  animation: spin .9s linear infinite; margin-right: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.notice { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
+[data-theme="dark"] .error { background: rgba(220,38,38,.1); color: #fecaca; border-color: rgba(220,38,38,.3); }
+
+.widget { position: relative; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <div class="brand">
+    <div class="brand-left">
+      <div class="brand-mark">FR</div>
+      <div>
+        <div class="brand-name">FinReviewLens</div>
+        <div class="brand-sub">Roadmap intelligence</div>
+      </div>
+    </div>
+    <span class="brand-pill" id="totalPill">— themes</span>
+  </div>
+
+  <h1 class="title">Ranked product priorities</h1>
+  <p class="subtitle">Themes scored by volume, severity, customer value, and strategic weight.</p>
+
+  <div class="filter-bar" id="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Platform</span>
+      <button class="fchip" data-filter="platform" data-value="all">All</button>
+      <button class="fchip platform-iOS" data-filter="platform" data-value="iOS">iOS</button>
+      <button class="fchip platform-Android" data-filter="platform" data-value="Android">Android</button>
+    </div>
+    <div class="applied" id="applied-pane"></div>
+  </div>
+
+  <div class="legend">
+    <span><strong>Score</strong> blends count, 1-2★ share, customer value, and theme weighting</span>
+  </div>
+
+  <div id="error" class="error" style="display:none"></div>
+  <div class="list" id="list"></div>
+  <div id="filter-notice" class="notice" style="display:none">
+    Live filtering isn't available in this client — re-run the tool with the platform argument.
+  </div>
+  <div class="loading-mask" id="loading-mask"><span class="spinner"></span>Refiltering…</div>
+</div>
+
+<script>
+(function () {
+  const FALLBACK = {
+    applied_filters: { platform: null },
+    items: [
+      { theme: "crashes and bugs", priority_score: 121, count: 12, average_rating: 1.7, one_two_star_share: 100, ios_count: 6, android_count: 6, suggested_next_action: "Ship a hotfix targeting the top crash signatures." },
+      { theme: "login and authentication", priority_score: 92, count: 13, average_rating: 2.5, one_two_star_share: 80, ios_count: 7, android_count: 6, suggested_next_action: "Audit session timeout settings." }
+    ]
+  };
+
+  function applyTheme() {
+    const t = (window.openai && window.openai.theme) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", t);
+  }
+  applyTheme();
+  if (window.openai && typeof window.openai.subscribe === "function") {
+    try { window.openai.subscribe("theme", applyTheme); } catch (_) {}
+  }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+
+  const initial = (window.openai && window.openai.toolOutput) || FALLBACK;
+  const persisted = (window.openai && window.openai.widgetState) || {};
+  const state = {
+    platform: persisted.platform ?? (initial.applied_filters?.platform ?? "all"),
+    data: initial,
+    loading: false,
+    error: null,
+  };
+
+  const supportsCallTool = !!(window.openai && typeof window.openai.callTool === "function");
+  if (!supportsCallTool) document.getElementById("filter-notice").style.display = "";
+
+  const fmt1 = (n) => (n == null ? "—" : (Math.round(n*10)/10).toFixed(1));
+  const fmt0 = (n) => (n == null ? "—" : Math.round(n).toString());
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+  function setActiveChips() {
+    document.querySelectorAll(".fchip").forEach(btn => {
+      btn.classList.toggle("active", String(state.platform) === btn.dataset.value);
+      if (!supportsCallTool) btn.disabled = true;
+    });
+  }
+
+  function renderApplied() {
+    const pane = document.getElementById("applied-pane");
+    if (state.platform === "all") {
+      pane.innerHTML = `<span style="color:var(--subtle)">All platforms</span>`;
+    } else {
+      pane.innerHTML =
+        `<span>Filtered to <b style="color:var(--text)">${esc(state.platform)}</b></span>` +
+        `<button class="clear" id="clear-btn">Clear</button>`;
+      document.getElementById("clear-btn").addEventListener("click", () => { state.platform = "all"; applyFilters(); });
+    }
+  }
+
+  function renderList() {
+    const items = state.data.items || [];
+    document.getElementById("totalPill").textContent =
+      `${items.length} themes ranked${state.platform !== "all" ? " · " + state.platform : ""}`;
+    const max = Math.max(1, ...items.map(i => i.priority_score || 0));
+    const root = document.getElementById("list");
+    if (items.length === 0) {
+      root.innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted)">No themes to rank for this filter.</div>`;
+      return;
+    }
+    root.innerHTML = items.map((p, i) => {
+      const sev = p.average_rating <= 2.5 ? "high" : p.average_rating <= 3.5 ? "med" : "low";
+      const sevLabel = sev === "high" ? "High severity" : sev === "med" ? "Medium" : "Low";
+      const topClass = i === 0 ? "top1" : i === 1 ? "top2" : i === 2 ? "top3" : "";
+      const action = p.suggested_next_action ? `<div class="next-action">→ ${esc(p.suggested_next_action)}</div>` : "";
+      const platformBit = state.platform === "all"
+        ? `<span>iOS ${p.ios_count} / Android ${p.android_count}</span>`
+        : `<span>${esc(state.platform)} only</span>`;
+      return `
+        <div class="row ${topClass}">
+          <div class="rank">P${i+1}</div>
+          <div class="body">
+            <div class="theme-name">${esc(p.theme)}</div>
+            <div class="meta">
+              <span>${p.count} reviews</span>
+              <span>·</span>
+              <span>${fmt1(p.average_rating)}★ avg</span>
+              <span>·</span>
+              <span>${fmt0(p.one_two_star_share)}% are 1–2★</span>
+              <span>·</span>
+              ${platformBit}
+            </div>
+            ${action}
+          </div>
+          <div class="severity ${sev}"><span class="dot"></span>${sevLabel}</div>
+          <div class="score-cell">
+            <div class="score-bar-wrap"><div class="score-bar" style="width:${(p.priority_score/max)*100}%"></div></div>
+            <div class="score-num">Score <b>${fmt0(p.priority_score)}</b></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderError() {
+    const el = document.getElementById("error");
+    if (state.error) { el.textContent = state.error; el.style.display = ""; }
+    else { el.style.display = "none"; el.textContent = ""; }
+  }
+
+  function renderLoading() {
+    document.getElementById("loading-mask").classList.toggle("on", !!state.loading);
+  }
+
+  function render() {
+    setActiveChips();
+    renderApplied();
+    renderList();
+    renderError();
+    renderLoading();
+  }
+
+  function applyFilters() {
+    if (!supportsCallTool) { render(); return; }
+    const args = { limit: 10 };
+    if (state.platform !== "all") args.platform = state.platform;
+
+    state.loading = true; state.error = null; render();
+    Promise.resolve(window.openai.callTool("get_prioritization", args))
+      .then((result) => {
+        const out = result?.structuredContent || result?.toolOutput || result;
+        if (out && typeof out === "object") state.data = out;
+        state.loading = false; render();
+        if (typeof window.openai.setWidgetState === "function") {
+          try { window.openai.setWidgetState({ platform: state.platform }); } catch (_) {}
+        }
+      })
+      .catch((err) => {
+        state.loading = false;
+        state.error = (err && err.message) || "Could not refilter.";
+        render();
+      });
+  }
+
+  document.getElementById("filter-bar").addEventListener("click", (e) => {
+    const btn = e.target.closest(".fchip");
+    if (!btn || btn.disabled) return;
+    state.platform = btn.dataset.value;
+    applyFilters();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

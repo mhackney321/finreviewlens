@@ -1,0 +1,25 @@
+{
+  "name": "finreviewlens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP-powered React dashboard analyzing iOS and Android mobile app reviews for a financial services company.",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "mcp-server"
+  ],
+  "scripts": {
+    "seed": "node scripts/generate-reviews.js",
+    "install:all": "npm install --workspaces --include-workspace-root",
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "dev:mcp": "npm run dev --workspace=mcp-server",
+    "dev": "concurrently -k -n backend,frontend -c blue,green \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "build": "npm run build --workspace=frontend",
+    "start": "npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}
